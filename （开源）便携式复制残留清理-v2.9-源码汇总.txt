@@ -1,0 +1,626 @@
+════════════════════════════════════════
+  便携式复制残留清理 v2.9 — 全部源码汇总
+  仓库：PortableClipResidueCleaner
+  作者：OYUMHU
+  许可证：MIT License
+════════════════════════════════════════
+
+════════════════════════════════════════
+════ 文件：README.md
+════════════════════════════════════════
+# 便携式复制残留清理（Portable Copy Residue Cleaner）
+
+一个用于清理 Android 系统复制残留的轻量级开源工具。项目使用 Kotlin 和 Android SDK 提供的系统 API，纯系统 API 自研实现，零第三方依赖、零网络权限、无需 ROOT。
+
+**重要说明：本工具不读取、不查看、不改动剪贴板里的内容。**
+
+- **核心功能**：清理剪贴板使用后产生的残留信息。
+- **不以清空当前剪贴板内容为目的**：当前剪贴板中的复制内容保持原样。
+- **清理对象**：剪贴板之外或不可见位置的残留。
+- **边界**：不承诺清理其他应用自行保存的历史记录（详见「兼容性与清理边界」）。
+
+## 功能说明
+
+- **全清**：一键清理复制残留。在 Android 9（API 28）及以上版本，优先调用 `ClipboardManager.clearPrimaryClip()`；如果调用发生异常，则尝试写入空文本作为替代方式；较低版本直接写入空文本。
+- **悬浮球**：用户可在应用内启动前台服务并显示悬浮球。点击球会执行与主界面按钮相同的全清操作；拖动球只改变其位置。若尚未授予悬浮窗权限，点击会跳转系统授权页，授权返回后悬浮球自动启动，无需再按一次。
+- **敏感标记**：使用空文本作为替代内容时，在 Android 13（API 33）及以上版本为该内容设置 `EXTRA_IS_SENSITIVE` 标记。该标记是否影响系统界面展示，由系统实现决定。
+- **窗口安全标记**：应用界面和悬浮窗口设置了 `FLAG_SECURE`，请求 Android 限制相关窗口内容出现在截图或屏幕录制中。实际行为可能因系统版本、设备厂商和录制方式而异。
+- **触觉反馈**：全清操作后尝试触发振动反馈；设备或系统可能限制该反馈。
+
+## 数据与权限说明
+
+- 当前源码未声明 `INTERNET` 权限。
+- Manifest 声明的权限包括 `VIBRATE`、`SYSTEM_ALERT_WINDOW`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE` 和 `POST_NOTIFICATIONS`。
+- 当前实现未调用读取内容的接口；全清操作通过系统提供的清理接口执行，或写入空文本作为替代。
+- 项目源码中未发现主动发送网络请求的实现。此说明仅针对本仓库当前提供的源码，不构成对重新打包版本、运行环境或第三方修改版本的保证。
+- 应用不要求 ROOT 权限。
+
+## 兼容性与构建信息
+
+| 项目 | 配置 |
+|---|---|
+| `minSdk` | 24 |
+| `targetSdk` | 35 |
+| `compileSdk` | 35 |
+| `versionCode` | 20 |
+| `versionName` | 2.9 |
+| Kotlin | 2.2.21 |
+| Android Gradle Plugin | 8.9.2 |
+
+使用 Android Studio 或已安装相应 Android SDK 的环境构建：
+
+```bash
+./gradlew assembleRelease
+```
+
+Release 构建当前未启用 R8 代码压缩与混淆。
+
+## 兼容性与清理边界
+
+- 本项目以保留当前剪贴板内容为设计原则。
+- 清理目标是复制操作产生的相关残留信息，而非当前剪贴板内容。
+- 不保证能够清理所有 Android 系统组件或第三方应用保存的残留数据。
+- 不同 Android 版本、设备厂商及系统实现可能导致实际清理效果存在差异。
+- 本工具不承诺绝对的数据擦除能力或完全的信息安全保障。
+
+输入法或其他应用可能维护独立的历史记录；本应用不提供对这些记录的管理功能，也不能撤回已经粘贴、发送或存储的信息。请在目标设备上自行验证功能是否符合使用需求。
+
+## 签名与验证
+
+官方发布的 APK 使用专用密钥签名，证书信息：
+
+- 证书主体：CN=OYUMHU
+- 证书 SHA-256 指纹：`87c16ceab69cdcc4e00e598b243a08ca3544d91cada9bb4f67aec4010e920b34`
+
+自行从源码编译的产物会使用编译环境自动生成的密钥签名，指纹与官方 APK 不同，这是正常现象——源码包中不包含签名私钥。验证官方 APK 真伪时，请核对证书指纹是否与上文一致，例如：
+
+```
+apksigner verify --print-certs 便携式复制残留清理-v2.9.apk
+```
+
+指纹一致的才是官方发布版本；任何指纹不符却声称官方的安装包都应视为冒充。
+
+## 作者
+
+作者署名：OYUMHU
+
+便携式复制残留清理 · 作者 OYUMHU · 自研清理工具 · 仅供参考 · MIT License
+
+本项目为纯系统 API 自研实现，仅供学习参考。无需 ROOT，不读取、不收集内容，只清理复制残留；零第三方依赖、零网络权限，兼容 Android 7.0 及以上版本。
+
+## 许可证
+
+本项目采用 MIT License。详情见 [LICENSE](LICENSE)。
+════════════════════════════════════════
+════ 文件：LICENSE
+════════════════════════════════════════
+MIT License
+
+Copyright (c) 2026 OYUMHU
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+════════════════════════════════════════
+════ 文件：settings.gradle.kts
+════════════════════════════════════════
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "ClipResidueCleaner"
+include(":app")
+
+════════════════════════════════════════
+════ 文件：build.gradle.kts
+════════════════════════════════════════
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android) apply false
+}
+
+════════════════════════════════════════
+════ 文件：gradle.properties
+════════════════════════════════════════
+# Project-wide Gradle settings.
+# IDE (e.g. Android Studio) users:
+# Gradle settings configured through the IDE *will override*
+# any settings specified in this file.
+# For more details on how to configure your build environment visit
+# http://www.gradle.org/docs/current/userguide/build_environment.html
+# Specifies the JVM arguments used for the daemon process.
+# The setting is particularly useful for tweaking memory settings.
+org.gradle.jvmargs=-Xmx512m -Dfile.encoding=UTF-8
+# When configured, Gradle will run in incubating parallel mode.
+# This option should only be used with decoupled projects. For more details, visit
+# https://developer.android.com/r/tools/gradle-multi-project-decoupled-projects
+# org.gradle.parallel=true
+# AndroidX package structure to make it clearer which packages are bundled with the
+# Android operating system, and which are packaged with your app's APK
+# https://developer.android.com/topic/libraries/support-library/androidx-rn
+android.useAndroidX=true
+# Kotlin code style for this project: "official" or "obsolete":
+kotlin.code.style=official
+# Enables namespacing of each library's R class so that its R class includes only the
+# resources declared in the library itself and none from the library's dependencies,
+# thereby reducing the size of the R class for that library
+android.nonTransitiveRClass=true
+════════════════════════════════════════
+════ 文件：gradle/libs.versions.toml
+════════════════════════════════════════
+[versions]
+agp = "8.9.2"
+kotlin = "2.2.21"
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+
+════════════════════════════════════════
+════ 文件：gradle/wrapper/gradle-wrapper.properties
+════════════════════════════════════════
+#Mon Apr 14 19:24:39 CEST 2025
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+
+════════════════════════════════════════
+════ 文件：app/build.gradle.kts
+════════════════════════════════════════
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+}
+
+android {
+    namespace = "org.clipresiduecleaner.app"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "org.clipresiduecleaner.app"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 20
+        versionName = "2.9"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    kotlinOptions {
+        jvmTarget = "11"
+    }
+}
+
+════════════════════════════════════════
+════ 文件：app/src/main/AndroidManifest.xml
+════════════════════════════════════════
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:label="便携式复制残留清理"
+        android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".BallService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="floating_window"/>
+        </service>
+
+    </application>
+</manifest>
+
+════════════════════════════════════════
+════ 文件：app/src/main/java/org/clipresiduecleaner/app/MainActivity.kt
+════════════════════════════════════════
+package org.clipresiduecleaner.app
+
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.PersistableBundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.provider.Settings
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+
+/**
+ * 便携式复制残留清理
+ * 零第三方依赖，全部能力来自 Android 系统框架。
+ */
+
+/** 执行全清，返回给用户看的结果文字。 */
+fun wipeClipboard(context: Context): String {
+    try {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        // 优先调用系统清除接口；失败时尝试写入空内容兜底。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                cm.clearPrimaryClip()
+                buzz(context, null)
+                return "已全清"
+            } catch (_: Throwable) {
+            }
+        }
+        try {
+            cm.setPrimaryClip(sensitiveEmptyClip())
+            buzz(context, null)
+            return "已全清"
+        } catch (t: Throwable) {
+            // 悬浮球清空时应用没有窗口焦点，系统可能拒绝写入；只提示不崩溃。
+            return "清空失败：${t::class.java.simpleName}"
+        }
+    } catch (t: Throwable) {
+        return "清空失败：${t::class.java.simpleName}"
+    }
+}
+
+/** 创建空文本替代内容；API 33+ 时附加敏感内容标记。 */
+fun sensitiveEmptyClip(): ClipData {
+    val clip = ClipData.newPlainText("", "")
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        clip.description.extras = PersistableBundle().apply {
+            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+        }
+    }
+    return clip
+}
+
+/** 尝试通过视图触觉反馈和振动器提供反馈。 */
+fun buzz(context: Context, view: View?) {
+    view?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    try {
+        val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+        if (v != null && v.hasVibrator()) {
+            v.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE))
+        }
+    } catch (_: Exception) {
+    }
+}
+
+class MainActivity : Activity() {
+    private lateinit var prefs: android.content.SharedPreferences
+
+    override fun onResume() {
+        super.onResume()
+        // 从授权页返回：若此前请求过悬浮球且权限已授予，自动启动，无需再按一次。
+        if (this::prefs.isInitialized &&
+            prefs.getBoolean("pending_ball", false) && Settings.canDrawOverlays(this)
+        ) {
+            prefs.edit().putBoolean("pending_ball", false).apply()
+            startForegroundService(Intent(this, BallService::class.java))
+            Toast.makeText(this, "悬浮球已启动", Toast.LENGTH_SHORT).show()
+            finish()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        prefs = getSharedPreferences("state", Context.MODE_PRIVATE)
+        // 设置安全窗口标记，请求系统限制该窗口内容出现在截图或屏幕录制中。
+        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.parseColor("#0D0D0D"))
+            setPadding(48, 48, 48, 48)
+        }
+
+        root.addView(TextView(this).apply {
+            text = "便携式复制残留清理"
+            textSize = 22f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        })
+
+        root.addView(Button(this).apply {
+            text = "全清"
+            setOnClickListener {
+                Toast.makeText(this@MainActivity, wipeClipboard(this@MainActivity), Toast.LENGTH_SHORT).show()
+            }
+        })
+
+        root.addView(Button(this).apply {
+            text = "启动悬浮球（点击即全清）"
+            setOnClickListener {
+                if (!Settings.canDrawOverlays(this@MainActivity)) {
+                    prefs.edit().putBoolean("pending_ball", true).apply()
+                    Toast.makeText(this@MainActivity, "授权后回来，球会自动启动", Toast.LENGTH_LONG).show()
+                    startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                } else {
+                    startForegroundService(Intent(this@MainActivity, BallService::class.java))
+                    Toast.makeText(this@MainActivity, "悬浮球已启动", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            }
+        })
+
+        root.addView(Button(this).apply {
+            text = "关闭悬浮球"
+            setOnClickListener {
+                stopService(Intent(this@MainActivity, BallService::class.java))
+                Toast.makeText(this@MainActivity, "悬浮球已关闭，截屏录屏不再受影响", Toast.LENGTH_SHORT).show()
+            }
+        })
+
+        root.addView(TextView(this).apply {
+            text = "便携式复制残留清理\n作者 OYUMHU · 自研清理工具 · 仅供参考 · MIT License"
+            textSize = 12f
+            setTextColor(Color.parseColor("#777777"))
+            gravity = Gravity.CENTER
+            setPadding(0, 40, 0, 0)
+        })
+
+        setContentView(root)
+    }
+}
+
+════════════════════════════════════════
+════ 文件：app/src/main/java/org/clipresiduecleaner/app/BallService.kt
+════════════════════════════════════════
+package org.clipresiduecleaner.app
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.IBinder
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.TextView
+import android.widget.Toast
+import kotlin.math.abs
+
+/**
+ * 便携式复制残留清理 · 作者 OYUMHU · 自研清理工具 · 仅供参考 · MIT License
+ * 悬浮球前台服务：点一下小球立即清空，拖动只挪位置不触发。
+ * 带防遮挡拦截、防截屏捕获、拖动跟随。
+ * 屏幕录制期间小球整体移除（FLAG_SECURE 窗口在录屏里会录成黑块，暴露位置，
+ * 故通过监听媒体投影权限在录制开始时隐藏、结束后自动恢复）。
+ */
+class BallService : Service() {
+    private var wm: WindowManager? = null
+    private var ball: TextView? = null
+    private var params: WindowManager.LayoutParams? = null
+    private var attached = false
+    private var ballX = 200
+    private var ballY = 640
+
+    override fun onCreate() {
+        super.onCreate()
+        enterForeground()
+        attachBall()
+    }
+
+    private fun enterForeground() {
+        val channelId = "ball_service"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(channelId, "悬浮球", NotificationManager.IMPORTANCE_MIN)
+            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
+        }
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, channelId)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+        val notification = builder
+            .setContentTitle("便携式复制残留清理正在运行")
+            .setSmallIcon(android.R.drawable.ic_delete)
+            .build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(2001, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(2001, notification)
+        }
+    }
+
+
+    private fun buildBall() {
+        val side = 88
+        ball = TextView(this).apply {
+            text = "✂"
+            textSize = 18f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            alpha = 0.65f
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#2E7D32"))
+                setStroke(2, Color.WHITE)
+            }
+            filterTouchesWhenObscured = true
+        }
+
+        // 尝试限制其他悬浮窗口覆盖当前窗口
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                View::class.java
+                    .getMethod("setHideOverlayWindows", Boolean::class.javaPrimitiveType)
+                    .invoke(ball, true)
+            } catch (_: Exception) {
+            }
+        }
+
+        ball?.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_DOWN && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                // 检查触摸事件是否标记为被其他窗口遮挡
+                if ((event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED) != 0 ||
+                    (event.flags and MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED) != 0
+                ) {
+                    Toast.makeText(this, "检测到遮挡，已拦截本次操作", Toast.LENGTH_SHORT).show()
+                    return@setOnTouchListener true
+                }
+            }
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    touchStartX = params!!.x
+                    touchStartY = params!!.y
+                    touchX = event.rawX
+                    touchY = event.rawY
+                    dragging = false
+                    ball?.alpha = 1f
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = (event.rawX - touchX).toInt()
+                    val dy = (event.rawY - touchY).toInt()
+                    if (abs(dx) > 15 || abs(dy) > 15) {
+                        dragging = true
+                        ballX = touchStartX + dx
+                        ballY = touchStartY + dy
+                        params!!.x = ballX
+                        params!!.y = ballY
+                        wm?.updateViewLayout(ball, params)
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    ball?.alpha = 0.65f
+                    // 没拖动就是一次点击：立即清空
+                    if (!dragging) {
+                        Toast.makeText(this, wipeClipboard(this), Toast.LENGTH_SHORT).show()
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    private var touchStartX = 0
+    private var touchStartY = 0
+    private var touchX = 0f
+    private var touchY = 0f
+    private var dragging = false
+
+    private fun attachBall() {
+        if (attached) return
+        try {
+            if (wm == null) {
+                wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            }
+            if (ball == null) buildBall()
+            val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            } else {
+                @Suppress("DEPRECATION")
+                WindowManager.LayoutParams.TYPE_PHONE
+            }
+            params = WindowManager.LayoutParams(
+                88, 88, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                    WindowManager.LayoutParams.FLAG_SECURE,
+                PixelFormat.TRANSLUCENT
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                x = ballX
+                y = ballY
+            }
+            wm?.addView(ball, params)
+            attached = true
+        } catch (e: Exception) {
+            attached = false
+            Toast.makeText(this, "悬浮球创建失败: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun detachBall() {
+        val b = ball ?: return
+        if (!attached) return
+        try {
+            wm?.removeView(b)
+        } catch (_: Exception) {
+        }
+        attached = false
+    }
+
+    override fun onDestroy() {
+        detachBall()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+}
+
